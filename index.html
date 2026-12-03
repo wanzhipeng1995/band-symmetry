@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>晶体能带的对称性</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* 布局:页头 + 8 个步骤;主画布(全宽);副画布 | 本步讲解(要点 + 推理链 + 试一试);控制;名词解释;原理与公式。 */
+:root{
+  --bg:#F1F1F5; --surface:#FFFFFF; --surface-2:#F5F5F9; --ink:#191A24; --muted:#5E6072; --line:#D8D9E3;
+  --accent:#4C3FB8; --accent-ink:#FFFFFF; --accent-soft:#E7E4FA;
+  --atom:#3B3D52; --pos:#E03131; --neg:#1C7ED6; --wave:#4C3FB8; --c1:#E8590C; --c2:#2B8A3E; --c3:#C2255C; --gap:#E03131;
+  --grid:rgba(25,26,36,.08); --tick:rgba(25,26,36,.45); --pill:rgba(255,255,255,.93); --canvas:#FBFBFD;
+  --f-ui:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  --f-num:ui-monospace,"SF Mono","Cascadia Mono",Consolas,"Roboto Mono",Menlo,monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0E0E14; --surface:#16161F; --surface-2:#1C1C27; --ink:#E6E6F0; --muted:#9A9CB2; --line:#2B2C3A;
+  --accent:#A89BFF; --accent-ink:#0E0E14; --accent-soft:#25213F;
+  --atom:#C9CBE0; --pos:#FF6B6B; --neg:#74C0FC; --wave:#A89BFF; --c1:#FFA94D; --c2:#69DB7C; --c3:#F783AC; --gap:#FF6B6B;
+  --grid:rgba(230,230,240,.07); --tick:rgba(230,230,240,.45); --pill:rgba(22,22,31,.93); --canvas:#12121A;
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0E0E14; --surface:#16161F; --surface-2:#1C1C27; --ink:#E6E6F0; --muted:#9A9CB2; --line:#2B2C3A;
+  --accent:#A89BFF; --accent-ink:#0E0E14; --accent-soft:#25213F;
+  --atom:#C9CBE0; --pos:#FF6B6B; --neg:#74C0FC; --wave:#A89BFF; --c1:#FFA94D; --c2:#69DB7C; --c3:#F783AC; --gap:#FF6B6B;
+  --grid:rgba(230,230,240,.07); --tick:rgba(230,230,240,.45); --pill:rgba(22,22,31,.93); --canvas:#12121A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{background:var(--bg);color:var(--ink);margin:0}
+body{font-family:var(--f-ui);font-size:15px;line-height:1.6}
+.wrap{max-width:1320px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
+header{display:flex;flex-direction:column;gap:10px}
+.eyebrow{font-size:12px;letter-spacing:.14em;color:var(--muted);margin:0 0 4px}
+h1{font-size:clamp(24px,3.2vw,34px);line-height:1.15;margin:0;font-weight:750}
+.lede{margin:6px 0 0;color:var(--muted);max-width:86ch}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tab{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:7px 12px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;line-height:1.25}
+.tab small{font-size:11.5px;color:var(--muted)}
+.tab:hover{border-color:var(--accent)}
+.tab[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
+button:focus-visible,input:focus-visible,summary:focus-visible,canvas:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;min-width:0;display:flex;flex-direction:column}
+.panel-head{display:flex;justify-content:space-between;align-items:baseline;gap:6px 12px;padding:10px 14px 8px;flex-wrap:wrap}
+.panel-head b{font-size:14px;font-weight:650}
+.panel-head span{font-size:12px;color:var(--muted)}
+.cv{position:relative;width:100%;background:var(--canvas)}
+.cv canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#aBox{aspect-ratio:2.5/1;min-height:240px}
+#bBox{aspect-ratio:1.3/1}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px 16px;min-width:0;display:flex;flex-direction:column;gap:10px}
+.card h2{font-size:13px;margin:0;color:var(--muted);font-weight:600;letter-spacing:.06em}
+.lesson h3{margin:0;font-size:17px}
+.lesson p{margin:0;font-size:14.5px}
+.lesson ul,.lesson ol{margin:0;padding-left:20px;font-size:14px}
+.lesson li+li{margin-top:3px}
+.chain{border-left:3px solid var(--accent);padding:6px 0 6px 12px;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.chain .q{font-family:"Times New Roman",Times,serif;font-size:16px;background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:4px 8px;overflow-x:auto;white-space:nowrap}
+.chain .q small{font-family:var(--f-ui);font-size:12px;color:var(--muted);margin-left:8px}
+.try{background:var(--accent-soft);border-radius:8px;padding:8px 12px;font-size:14px}
+.try b{color:var(--accent)}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px 20px;align-items:end}
+.field{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center}
+.field label{font-size:13.5px}
+.field output{font-family:var(--f-num);font-size:13px;font-weight:600}
+.field input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--accent);margin:0}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font:inherit;font-size:14px;border-radius:8px;padding:7px 12px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.read{font-family:var(--f-num);font-size:13.5px;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:8px 12px;white-space:pre-wrap}
+.term{border-bottom:1.5px dotted var(--accent);cursor:help}
+.tip{position:fixed;z-index:50;max-width:min(340px,calc(100vw - 24px));background:var(--surface);color:var(--ink);border:1px solid var(--accent);border-radius:8px;padding:9px 11px;font-size:13.5px;line-height:1.55;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+.tip b{color:var(--accent)}
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.gloss div{border:1px solid var(--line);border-radius:8px;padding:9px 12px;background:var(--surface-2);font-size:13.5px}
+.gloss div b{display:block;color:var(--accent);margin-bottom:2px}
+details.theory{background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+details.theory>summary{cursor:pointer;padding:14px 16px;font-weight:650;list-style:none;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+details.theory>summary::-webkit-details-marker{display:none}
+details.theory>summary::before{content:"";width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);transition:transform .15s}
+details.theory[open]>summary::before{transform:rotate(45deg)}
+details.theory>summary span{font-weight:400;color:var(--muted);font-size:13px}
+.tb{padding:0 16px 20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 32px}
+.tb h3{font-size:15px;margin:0 0 6px}
+.tb p{margin:0 0 8px}
+.eq{font-family:"Times New Roman",Times,serif;font-size:17px;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:6px 0 10px;overflow-x:auto;white-space:nowrap}
+@media (max-width:900px){.pair,.tb{grid-template-columns:minmax(0,1fr)} #aBox{aspect-ratio:1.6/1} .tab{flex:1 1 calc(50% - 8px)}}
+</style>
+</head>
+<body>
+<style>
+.ctab{border-collapse:collapse;font-size:13.5px;width:100%}
+.ctab th,.ctab td{border:1px solid var(--line);padding:4px 8px;text-align:center}
+.ctab th{background:var(--surface-2);color:var(--muted);font-weight:600}
+.ctab td.hl,.ctab th.hl{background:var(--accent-soft);color:var(--accent);font-weight:700}
+.ctab td:first-child{text-align:left;white-space:nowrap}
+.tblw{overflow-x:auto}
+.opbar{display:flex;flex-wrap:wrap;gap:6px}
+.opbar button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:7px;padding:5px 11px;cursor:pointer}
+.opbar button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.opbar button.bad{border-style:dashed}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <p class="eyebrow">固体物理 · 黄昆 §4-6 晶体能带的对称性 · 交互演示</p>
+      <h1>晶体能带的对称性:晶体长什么样,能带就有什么样的对称</h1>
+      <p class="lede">晶体把自己转一转、翻一翻,看上去和原来一模一样——这叫<span class="term" data-t="对称操作">对称操作</span>。这一节的核心结论只有一句:<b>对称操作不改变电子的能量</b>。由此得到 E(k) 的三条对称性,以及波函数按对称性的分类(Γ₁、Γ₁₅、Δ₁、Δ₅ 这些标记)。不需要群论的计算,跟着 7 步动画看就行。</p>
+    </div>
+    <div class="tabs" role="group" aria-label="步骤" id="tabs"></div>
+  </header>
+
+  <section class="panel">
+    <div class="panel-head"><b id="aTitle"></b><span id="aSub"></span></div>
+    <div class="cv" id="aBox"><canvas id="cvA"></canvas></div>
+  </section>
+
+  <section class="pair">
+    <div class="panel">
+      <div class="panel-head"><b id="bTitle"></b><span id="bSub"></span></div>
+      <div class="cv" id="bBox"><canvas id="cvB"></canvas></div>
+    </div>
+    <div class="card lesson" id="lesson"></div>
+  </section>
+
+  <section class="card">
+    <h2>控制</h2>
+    <div class="opbar" id="opbar" hidden></div>
+    <div class="ctl" id="ctl"></div>
+    <div class="btns" id="btns"></div>
+    <div class="read" id="read" hidden></div>
+  </section>
+
+  <section class="card">
+    <h2>名词解释(物理意义;正文里带虚线下划线的词可以点开)</h2>
+    <div class="gloss" id="gloss"></div>
+  </section>
+
+  <details class="theory">
+    <summary>原理与公式(黄昆 式 4-67 ~ 4-73,表 4-1、4-2)<span>T(α) 与 H 对易 · E(αk) · 时间反演 · 周期性 · 波矢群 · 表示</span></summary>
+    <div class="tb">
+      <section><h3>1. 对称操作算符</h3><p>对任意函数定义 T(α)f(r) = f(α⁻¹r)。晶体势满足 V(α⁻¹r) = V(r),拉普拉斯算符 ∇² 在转动、反射下不变,所以</p><div class="eq">T(α)H − HT(α) = 0  (4-68)</div><p>若 Hψ = Eψ,则 H[T(α)ψ] = E[T(α)ψ]:T(α)ψ 也是解,而且能量相同。</p></section>
+      <section><h3>2. E(k) 的三条对称性</h3><p>T(α) 作用在布洛赫函数 ψ_nk 上,结果是波矢为 αk 的布洛赫函数,能量不变:</p><div class="eq">E<sub>n</sub>(k) = E<sub>n</sub>(αk) ;&nbsp; E<sub>n</sub>(k) = E<sub>n</sub>(−k) ;&nbsp; E<sub>n</sub>(k) = E<sub>n</sub>(k + G<sub>n</sub>)</div><p>第二条来自时间反演:H 是实的,ψ_k 的复共轭 ψ*_k 也是解,而它的波矢是 −k。它不依赖晶体是否有空间反演对称。第三条来自 k 与 k + G 等价(4-70)。</p></section>
+      <section><h3>3. k 星与不可约区</h3><p>把点群中所有操作作用于 k,得到的一组等价 k 叫 k 星。一般点的 k 星有 g 个成员(g = 点群元素数,立方 O_h 为 48);对称点、对称轴上的 k 有些操作使 βk = k(或 k + G),这些操作组成波矢群(β 群):</p><div class="eq">k 星成员数 × β 群元素数 = α 群元素数</div><p>所以只需研究布里渊区的 1/48(立方)——不可约区。</p></section>
+      <section><h3>4. 波函数的对称性(表示)</h3><p>在对称点(如 Γ)或对称轴(如 Δ)上,β 群的操作把某个能量本征值对应的几个波函数相互变换。变换规律(称为β群的一个“表示”)就是这个能级的对称性标记。简单立方:Γ 点 s 态按 Γ₁(不变)变换,三个 p 态按 Γ₁₅(像 x、y、z 那样)变换;Δ 轴上 s 带、p_x 带为 Δ₁,(p_y, p_z) 带为 Δ₅(二重)。表示的维数就是简并度。</p></section>
+    </div>
+  </details>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const TAU = Math.PI * 2, PI = Math.PI;
+const GL = {
+  '对称操作': '把晶体整体转动、反射、反演或平移,操作后晶体与原来完全重合。例如正方晶格转 90°、沿对角线翻转。',
+  '点群': '一个晶体所有“保持某一点不动”的对称操作(转动、反射、反演)的集合。二维正方晶格的点群 C₄ᵥ 有 8 个操作,立方晶格的 O_h 有 48 个。',
+  '空间群': '点群操作与平移操作组合起来的全部对称操作。',
+  '哈密顿量': '描写电子能量的算符 H = −ħ²∇²/2m + V(r)。解方程 Hψ = Eψ 就得到电子的状态和能量。',
+  '对易': '两个操作先后顺序可以交换:先做 A 再做 B,与先做 B 再做 A,结果一样。T(α) 与 H 对易,意思是“先转晶体再算能量”和“先算能量再转”一样,所以转动不改变能量。',
+  'k星': '把点群的所有操作作用在一个波矢 k 上,得到的一组波矢。它们的能量都相同。',
+  '波矢群': '在所有对称操作中,那些把 k 变回 k 自己(或 k + G)的操作组成的集合,也叫 β 群。k 越“对称”,波矢群越大,k 星成员越少。',
+  '不可约区': '利用对称性,只需研究布里渊区里的一小块(正方晶格是 1/8,立方晶格是 1/48),其余部分的能量都可以由它“转一转、翻一翻”得到。',
+  '时间反演': '把时间倒着放。电影倒放时,向右走的波变成向左走的波(k → −k),但能量不变。量子力学里对应取波函数的复共轭。',
+  '复共轭': '把复数 a + ib 变成 a − ib。对波函数 e^{ikx} 取复共轭得 e^{−ikx},波矢从 k 变成 −k。',
+  '空间反演': 'r → −r 的操作,把每一点换到关于原点对称的位置。有些晶体(如闪锌矿结构)没有这种对称。',
+  '简并': '几个不同的状态能量完全相同。对称性越高,越容易出现简并,例如 Γ 点的三个 p 态。',
+  '表示': '一组波函数在对称操作下怎样相互变换的“规律”(一组矩阵)。只有一个函数、操作后最多变号的叫一维表示;几个函数相互混合的叫多维表示,维数等于简并度。',
+  '特征标': '表示矩阵对角元之和。实际使用时只需要特征标表:看一行就知道一组波函数在各种操作下的行为。',
+  'Γ点': '布里渊区中心 k = 0,对称性最高,波矢群就是整个点群。',
+  'X点': '简单立方布里渊区一个面的中心;二维正方晶格中为 (π/a, 0)。',
+  'M点': '二维正方布里渊区顶角 (π/a, π/a);三维中为棱的中点。',
+  'R点': '简单立方布里渊区的顶角 (π/a, π/a, π/a)。',
+  'Δ轴': '从 Γ 到 X 的直线,k = (k_x, 0, 0)。',
+  'Σ轴': '从 Γ 到 M 的对角线。',
+  'Λ轴': '三维中从 Γ 到 R 的体对角线。',
+  'Γ₁': '在 Γ 点所有对称操作下都不变的状态,如 s 态的布洛赫和。',
+  'Γ₁₅': 'Γ 点三重简并、像 x、y、z 三个坐标那样相互变换的状态,如三个 p 态。',
+  'Δ₁': 'Δ 轴上在所有 C₄ᵥ 操作下都不变的状态,如 s 带、p_x 带。',
+  'Δ₅': 'Δ 轴上二重简并、像 (y, z) 那样相互变换的状态,如 (p_y, p_z) 带。',
+  '能带交叉': '两条能带在某个 k 处能量相等。对称性不同的能带可以交叉;对称性相同的能带一旦有相互作用就会“排斥”分开(不交叉原理)。'
+};
+$('gloss').innerHTML = Object.entries(GL).map(([k, v]) => `<div><b>${k}</b>${v}</div>`).join('');
+const tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; document.body.appendChild(tip);
+let tipFor = null;
+function showTip(el) { const t = el.dataset.t; tip.innerHTML = `<b>${t}</b><br>${GL[t] || ''}`; tip.hidden = false; const r = el.getBoundingClientRect(); const tw = tip.offsetWidth, th = tip.offsetHeight; let x = Math.min(window.innerWidth - tw - 12, Math.max(12, r.left)); let y = r.bottom + 6; if (y + th > window.innerHeight - 8) y = r.top - th - 6; tip.style.left = x + 'px'; tip.style.top = y + 'px'; tipFor = el; }
+document.addEventListener('mouseover', e => { const el = e.target.closest('.term'); if (el) showTip(el); });
+document.addEventListener('mouseout', e => { const el = e.target.closest('.term'); if (el && tipFor === el) { tip.hidden = true; tipFor = null; } });
+document.addEventListener('click', e => { const el = e.target.closest('.term'); if (el) { if (tipFor === el && !tip.hidden) { tip.hidden = true; tipFor = null; } else showTip(el); } else if (!e.target.closest('.tip')) { tip.hidden = true; tipFor = null; } });
+
+const T = (w, l) => `<span class="term" data-t="${w}">${l || w}</span>`;
+/* ================= 画布工具 ================= */
+let C = {};
+const VARS = ['bg','surface','surface-2','ink','muted','line','accent','atom','pos','neg','wave','c1','c2','c3','gap','grid','tick','pill','canvas','f-ui','f-num'];
+function readColors() { const cs = getComputedStyle(document.documentElement); VARS.forEach(v => C[v] = cs.getPropertyValue('--' + v).trim()); }
+const cvs = {}; let dpr = 1;
+function setup(id) { const c = $(id); cvs[id] = { c, g: c.getContext('2d'), w: 0, h: 0 }; new ResizeObserver(() => { const r = c.getBoundingClientRect(); dpr = Math.min(devicePixelRatio || 1, 2); Object.assign(cvs[id], { w: r.width, h: r.height }); c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr); }).observe(c.parentElement); }
+['cvA', 'cvB'].forEach(setup);
+function begin(id) { const o = cvs[id]; o.g.setTransform(dpr, 0, 0, dpr, 0, 0); o.g.clearRect(0, 0, o.w, o.h); return o; }
+function arrow(g, x1, y1, x2, y2, col, lw = 2.2) {
+  const L = Math.hypot(x2 - x1, y2 - y1); if (L < 3) return;
+  const a = Math.atan2(y2 - y1, x2 - x1), hs = Math.min(9, L * .45);
+  g.strokeStyle = col; g.fillStyle = col; g.lineWidth = lw;
+  g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2 - Math.cos(a) * hs * .8, y2 - Math.sin(a) * hs * .8); g.stroke();
+  g.beginPath(); g.moveTo(x2, y2); g.lineTo(x2 - Math.cos(a - .45) * hs, y2 - Math.sin(a - .45) * hs); g.lineTo(x2 - Math.cos(a + .45) * hs, y2 - Math.sin(a + .45) * hs); g.closePath(); g.fill();
+}
+function pill(g, txt, x, y, col, align = 'center', size = 12) {
+  g.font = `600 ${size}px ${C['f-ui']}`; const tw = g.measureText(txt).width + 10, h = size + 7;
+  const x0 = align === 'center' ? x - tw / 2 : align === 'right' ? x - tw : x;
+  g.fillStyle = C.pill; g.beginPath(); g.roundRect ? g.roundRect(x0, y - h / 2, tw, h, 4) : g.rect(x0, y - h / 2, tw, h); g.fill();
+  g.fillStyle = col; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(txt, x0 + 5, y + .5);
+}
+function txt(g, s, x, y, col, size = 12, align = 'center', base = 'middle', weight = 500) { g.font = `${weight} ${size}px ${C['f-ui']}`; g.fillStyle = col; g.textAlign = align; g.textBaseline = base; g.fillText(s, x, y); }
+function niceStep(raw) { const p = Math.pow(10, Math.floor(Math.log10(raw))); const f = raw / p; return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p; }
+// 通用坐标系
+function axes(g, W, H, o) {
+  const { x0, x1, y0, y1, L = 46, R = 14, T = 14, B = 30, xl = '', yl = '', xt = null } = o;
+  const pw = W - L - R, ph = H - T - B, X = x => L + (x - x0) / (x1 - x0) * pw, Y = y => T + ph - (y - y0) / (y1 - y0) * ph;
+  g.strokeStyle = C.grid; g.lineWidth = 1; g.font = `10.5px ${C['f-num']}`; g.fillStyle = C.muted;
+  const ys = niceStep((y1 - y0) / 5); g.textAlign = 'right'; g.textBaseline = 'middle';
+  for (let y = Math.ceil(y0 / ys) * ys; y <= y1 + 1e-9; y += ys) { g.beginPath(); g.moveTo(L, Y(y)); g.lineTo(L + pw, Y(y)); g.stroke(); g.fillText(+y.toFixed(2) + '', L - 5, Y(y)); }
+  g.textAlign = 'center'; g.textBaseline = 'top';
+  if (xt) xt.forEach(([v, s]) => { g.beginPath(); g.moveTo(X(v), T); g.lineTo(X(v), T + ph); g.stroke(); g.fillText(s, X(v), T + ph + 5); });
+  else { const xs = niceStep((x1 - x0) / 6); for (let x = Math.ceil(x0 / xs) * xs; x <= x1 + 1e-9; x += xs) { g.beginPath(); g.moveTo(X(x), T); g.lineTo(X(x), T + ph); g.stroke(); g.fillText(+x.toFixed(2) + '', X(x), T + ph + 5); } }
+  g.strokeStyle = C.tick; g.beginPath(); g.moveTo(L, T); g.lineTo(L, T + ph); g.lineTo(L + pw, T + ph); g.stroke();
+  g.fillStyle = C.muted; g.font = `11px ${C['f-ui']}`; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillText(yl, L + 5, T + 2);
+  g.textAlign = 'right'; g.textBaseline = 'bottom'; g.fillText(xl, L + pw - 4, T + ph - 3);
+  return { X, Y, L, T, pw, ph };
+}
+function curve(g, fn, a, b, X, Y, col, lw = 2, dash = [], n = 300) { g.strokeStyle = col; g.lineWidth = lw; g.setLineDash(dash); g.beginPath(); for (let i = 0; i <= n; i++) { const x = a + (b - a) * i / n, y = fn(x); i ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y)); } g.stroke(); g.setLineDash([]); }
+
+
+/* ================= 物理与对称操作 ================= */
+const P = { t: 0, op: 1, opT: 1, kx: 0.42, ky: 0.18, tp: 0.25, kd: 0.35, Vs: 0.6, orb: 'px', kD: 0.45, mix: 0.6, coh: 0 };
+// C4v 的 8 个操作(作用在 (x,y) 上的矩阵 [a,b,c,d] 表示 x'=ax+by, y'=cx+dy)
+const OPS = [
+  { n: 'E', m: [1, 0, 0, 1], cls: 0, d: '恒等(什么都不做)', kind: 'rot', ang: 0 },
+  { n: 'C₄', m: [0, -1, 1, 0], cls: 2, d: '逆时针转 90°', kind: 'rot', ang: PI / 2 },
+  { n: 'C₂', m: [-1, 0, 0, -1], cls: 1, d: '转 180°', kind: 'rot', ang: PI },
+  { n: 'C₄³', m: [0, 1, -1, 0], cls: 2, d: '顺时针转 90°', kind: 'rot', ang: -PI / 2 },
+  { n: 'σ_x', m: [-1, 0, 0, 1], cls: 3, d: '对 y 轴镜面(x → −x)', kind: 'mir', nv: [1, 0] },
+  { n: 'σ_y', m: [1, 0, 0, -1], cls: 3, d: '对 x 轴镜面(y → −y)', kind: 'mir', nv: [0, 1] },
+  { n: 'σ_d', m: [0, 1, 1, 0], cls: 4, d: '对对角线 y = x 镜面', kind: 'mir', nv: [Math.SQRT1_2, -Math.SQRT1_2] },
+  { n: 'σ_d′', m: [0, -1, -1, 0], cls: 4, d: '对对角线 y = −x 镜面', kind: 'mir', nv: [Math.SQRT1_2, Math.SQRT1_2] }
+];
+const BAD = { n: '转 30°', d: '转 30°(不是对称操作)', kind: 'rot', ang: PI / 6, bad: true };
+const apply = (m, v) => [m[0] * v[0] + m[1] * v[1], m[2] * v[0] + m[3] * v[1]];
+function opAt(op, f) { // 连续动画:f 从 0 到 1
+  if (op.kind === 'rot') { const a = op.ang * f, c = Math.cos(a), s = Math.sin(a); return [c, -s, s, c]; }
+  const [nx, ny] = op.nv, q = 1 - Math.cos(PI * f); return [1 - q * nx * nx, -q * nx * ny, -q * nx * ny, 1 - q * ny * ny];
+}
+const opNow = () => (P.op >= 0 ? OPS[P.op] : BAD);
+// 二维正方紧束缚(含次近邻),k 以 π/a 为单位
+const E2 = (kx, ky) => -2 * (Math.cos(PI * kx) + Math.cos(PI * ky)) - 4 * P.tp * Math.cos(PI * kx) * Math.cos(PI * ky);
+const fold1 = v => { let r = v - 2 * Math.round(v / 2); if (r <= -1 + 1e-9) r += 2; return r; };
+function star(k) { const out = []; OPS.forEach(op => { const q = apply(op.m, k).map(fold1); if (!out.some(p => Math.abs(p[0] - q[0]) < 1e-6 && Math.abs(p[1] - q[1]) < 1e-6)) out.push(q); }); return out; }
+// 等能线色图
+const mapOff = document.createElement('canvas'), mg = mapOff.getContext('2d');
+let mapKey = '';
+function drawMap(g, W, H, X, Y, kr, fn, key) {
+  const step = 3, gw = Math.ceil(W / step), gh = Math.ceil(H / step);
+  if (mapKey !== key + gw + 'x' + gh) {
+    mapOff.width = gw; mapOff.height = gh; const img = mg.createImageData(gw, gh), d = img.data;
+    let lo = Infinity, hi = -Infinity; const vals = new Float32Array(gw * gh);
+    for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) { const kx = kr[0] + (i + .5) / gw * (kr[1] - kr[0]), ky = kr[3] - (j + .5) / gh * (kr[3] - kr[2]); const e = fn(kx, ky); vals[j * gw + i] = e; lo = Math.min(lo, e); hi = Math.max(hi, e); }
+    const c1 = [76, 63, 184], c2 = [232, 89, 12];
+    for (let p = 0; p < gw * gh; p++) { const u = (vals[p] - lo) / (hi - lo), band = Math.abs(((u * 12) % 1) - 0.5) > 0.44; const c = [0, 1, 2].map(q => c1[q] + (c2[q] - c1[q]) * u); d[p * 4] = c[0]; d[p * 4 + 1] = c[1]; d[p * 4 + 2] = c[2]; d[p * 4 + 3] = band ? 210 : 70; }
+    mg.putImageData(img, 0, 0); mapKey = key + gw + 'x' + gh;
+  }
+  g.imageSmoothingEnabled = true; g.drawImage(mapOff, 0, 0, mapOff.width, mapOff.height, X(kr[0]), Y(kr[3]), X(kr[1]) - X(kr[0]), Y(kr[2]) - Y(kr[3]));
+}
+function kFrame(o, half = 1.15) { const W = o.w, H = o.h, s = Math.min(W, H) * 0.42 / half; const X = k => W / 2 + k * s, Y = k => H / 2 - k * s; return { X, Y, s, W, H }; }
+function bzSquare(g, X, Y, col = C.ink) { g.strokeStyle = col; g.lineWidth = 1.6; g.strokeRect(X(-1), Y(1), X(1) - X(-1), Y(-1) - Y(1)); }
+function labelPts(g, X, Y) { for (const [n, k] of [['Γ', [0, 0]], ['X', [1, 0]], ['M', [1, 1]]]) { g.fillStyle = C.ink; g.beginPath(); g.arc(X(k[0]), Y(k[1]), 3.5, 0, TAU); g.fill(); txt(g, n, X(k[0]) + 7, Y(k[1]) - 9, C.ink, 13, 'left', 'middle', 700); } }
+// 一维非对称势(锯齿状)的近自由电子能带:复厄米矩阵 → 实对称 2n×2n
+function eigSym(A) {
+  const n = A.length, a = A.map(r => r.slice()), v = A.map((r, i) => r.map((_, j) => (i === j ? 1 : 0)));
+  for (let sw = 0; sw < 60; sw++) { let off = 0; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) off += a[i][j] * a[i][j]; if (off < 1e-20) break;
+    for (let p = 0; p < n; p++) for (let q = p + 1; q < n; q++) { if (Math.abs(a[p][q]) < 1e-14) continue; const th = (a[q][q] - a[p][p]) / (2 * a[p][q]), t = Math.sign(th || 1) / (Math.abs(th) + Math.sqrt(th * th + 1)), c = 1 / Math.sqrt(t * t + 1), s = t * c;
+      for (let k = 0; k < n; k++) { const akp = a[k][p], akq = a[k][q]; a[k][p] = c * akp - s * akq; a[k][q] = s * akp + c * akq; }
+      for (let k = 0; k < n; k++) { const apk = a[p][k], aqk = a[q][k]; a[p][k] = c * apk - s * aqk; a[q][k] = s * apk + c * aqk; }
+      for (let k = 0; k < n; k++) { const vkp = v[k][p], vkq = v[k][q]; v[k][p] = c * vkp - s * vkq; v[k][q] = s * vkp + c * vkq; } } }
+  const idx = [...Array(n).keys()].sort((i, j) => a[i][i] - a[j][j]); return { vals: idx.map(i => a[i][i]), vecs: idx.map(i => v.map(r => r[i])) };
+}
+const MM = 3, NB = 2 * MM + 1;
+// V(x) = −Vs[sin2πx + 0.5 sin4πx + 0.25 sin6πx](无镜面对称)。sin(2πnx) 的系数 cₙ → V_{n} = −i cₙ/2, V_{−n} = +i cₙ/2
+const VxS = x => -P.Vs * (Math.sin(TAU * x) + 0.5 * Math.sin(2 * TAU * x) + 0.25 * Math.sin(3 * TAU * x));
+function Vc(d) { const cn = [0, 1, 0.5, 0.25][Math.abs(d)] || 0; if (!d) return [0, 0]; const c = -P.Vs * cn; return d > 0 ? [0, -c / 2] : [0, c / 2]; } // [实部, 虚部]
+function solve1(k) {
+  const A = [], Bm = [];
+  for (let i = 0; i < NB; i++) { A.push([]); Bm.push([]); for (let j = 0; j < NB; j++) { const d = i - j, v = Vc(d); A[i].push((i === j ? Math.pow(k + 2 * (i - MM), 2) : 0) + v[0]); Bm[i].push(v[1]); } }
+  const R = []; for (let i = 0; i < 2 * NB; i++) { R.push([]); for (let j = 0; j < 2 * NB; j++) { const ii = i % NB, jj = j % NB, top = i < NB, left = j < NB; R[i].push(top === left ? A[ii][jj] : (top ? -Bm[ii][jj] : Bm[ii][jj])); } }
+  const r = eigSym(R), vals = [], vecs = [];
+  for (let b = 0; b < 2 * NB; b += 2) { vals.push(r.vals[b]); const v = r.vecs[b]; vecs.push(v.slice(0, NB).map((u, i) => [u, v[i + NB]])); }
+  return { vals, vecs };
+}
+let bandC = null, bandKey = -1;
+function bands1() { if (bandC && bandKey === P.Vs) return bandC; const ks = [], E = [[], [], []]; for (let i = 0; i <= 240; i++) { const k = -1 + 2 * i / 240; ks.push(k); const r = solve1(k); for (let b = 0; b < 3; b++) E[b].push(r.vals[b]); } bandC = { ks, E }; bandKey = P.Vs; return bandC; }
+function dens(k, b, x) { const r = solve1(k), c = r.vecs[b]; let re = 0, im = 0; for (let m = 0; m < NB; m++) { const q = PI * (k + 2 * (m - MM)) * x, cr = c[m][0], ci = c[m][1]; re += cr * Math.cos(q) - ci * Math.sin(q); im += cr * Math.sin(q) + ci * Math.cos(q); } return re * re + im * im; }
+// 轨道函数(Γ 点、Δ 轴)
+const ORB = { s: { n: 's', f: (x, y) => 1, lab: 'Δ₁(A₁)' }, px: { n: 'p_x', f: (x, y) => x, lab: 'Δ₅(E)' }, py: { n: 'p_y', f: (x, y) => y, lab: 'Δ₅(E)' }, dx2: { n: 'd_{x²−y²}', f: (x, y) => x * x - y * y, lab: 'Δ₂(B₁)' }, dxy: { n: 'd_{xy}', f: (x, y) => x * y, lab: 'Δ₁′(B₂)' } };
+function drawOrb(g, cx, cy, key, r, amp = 1, M = [1, 0, 0, 1]) { // 用函数值画“轨道”:在小圆盘内按符号着色
+  const f = ORB[key].f, n = Math.max(22, Math.min(90, Math.round(r / 1.6)));
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const u = -1 + 2 * (i + .5) / n, v = -1 + 2 * (j + .5) / n; if (u * u + v * v > 1) continue;
+    // 画出的点 (u,v) 对应 原函数在 M⁻¹(u,v) 处 —— T(α)f(r) = f(α⁻¹r)
+    const det = M[0] * M[3] - M[1] * M[2], ui = (M[3] * u - M[1] * v) / det, vi = (-M[2] * u + M[0] * v) / det;
+    let val = f(ui, vi) * amp * (key === 's' ? 0.8 : 1) * Math.exp(-(u * u + v * v) * 1.2); if (key === 'dx2' || key === 'dxy') val *= 2.2;
+    if (Math.abs(val) < 0.06) continue; g.fillStyle = val > 0 ? C.pos : C.neg; g.globalAlpha = Math.min(0.85, Math.abs(val) * 1.3); g.fillRect(cx + u * r - r / n, cy - v * r - r / n, 2 * r / n + .5, 2 * r / n + .5); }
+  g.globalAlpha = 1;
+}
+// 简单立方沿 ΓX 的 s、p 带(含 s–p_x 混合)
+const Es = kx => -3.2 - 1.1 * (Math.cos(PI * kx) + 2) + 3.3, Epx = kx => 1.4 + 1.8 * Math.cos(PI * kx), Epy = kx => 3.2 - 1.6 + 0.7 * (1 - Math.cos(PI * kx)) - 0.2;
+
+/* ================= 各步骤 ================= */
+const STEPS = [];
+STEPS.push({
+  tab: ['① 对称操作与 H 对易', '为什么能量不变'],
+  aT: '二维正方晶格:做一个对称操作,晶体与原来完全重合', aS: '灰色实心点 = 原来的原子;紫色空心圈 = 操作后的原子位置(动画进行中)',
+  bT: '对应地,在 k 空间:k 与 αk 落在同一条等能线上', bS: '色带是等能线 E(k) = 常数;红点 k,紫点 αk',
+  ops: true,
+  lesson: () => `<h3>① 对称操作不改变能量</h3>
+<div class="chain"><div>晶体有一组${T('对称操作')} α(这里是正方晶格的 8 个,组成${T('点群')} C₄ᵥ)。定义算符 T(α)f(r) = f(α⁻¹r):把函数“跟着”晶体一起转。</div><div>晶体势 V(r) 经过对称操作不变,动能 −ħ²∇²/2m 转动、反射后也不变 ⇒</div><div class="q">T(α)H = H T(α)<small>(4-68)</small></div><div>所以若 Hψ = Eψ,则 H[T(α)ψ] = T(α)Hψ = E[T(α)ψ]:<b>T(α)ψ 也是解,能量还是 E</b>。</div><div>对布洛赫函数,T(α)ψ_k 的波矢变成 αk ⇒ <b>E(αk) = E(k)</b>(4-69)。</div></div>
+<p>如果操作不是对称操作(比如转 30°),原子不能重合,H 被改变了,上面的推理就不成立。</p>
+<div class="try"><b>试一试:</b>点不同的操作按钮(看动画);再点虚线框的“转 30°”,看原子对不上,右图 αk 也不在同一条等能线上。</div>`,
+  drawA(o) {
+    const g = o.g, W = o.w, H = o.h, s = Math.min(W, H) / 6.5, cx = W / 2, cy = H / 2, op = opNow(), M = opAt(op, Math.min(1, P.opT));
+    // 晶体势(示意):每个原子画一圈
+    for (let i = -6; i <= 6; i++) for (let j = -4; j <= 4; j++) { const x = cx + i * s, y = cy - j * s; if (x < -s || x > W + s) continue; const gr = g.createRadialGradient(x, y, 0, x, y, s * 0.5); gr.addColorStop(0, 'rgba(120,120,140,.28)'); gr.addColorStop(1, 'rgba(120,120,140,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, s * 0.5, 0, TAU); g.fill(); g.fillStyle = C.atom; g.beginPath(); g.arc(x, y, 4.5, 0, TAU); g.fill(); }
+    // 操作后的原子
+    g.strokeStyle = C.accent; g.lineWidth = 2;
+    for (let i = -6; i <= 6; i++) for (let j = -4; j <= 4; j++) { const p = apply(M, [i, j]), x = cx + p[0] * s, y = cy - p[1] * s; if (x < -10 || x > W + 10 || y < -10 || y > H + 10) continue; g.beginPath(); g.arc(x, y, 8, 0, TAU); g.stroke(); }
+    // 一个“标记”物:显示操作效果的小旗
+    const flag = [[0, 0], [0.9, 0], [0.9, 0.3], [0.45, 0.3], [0.45, 0.55]];
+    g.strokeStyle = C.gap; g.lineWidth = 3; g.beginPath(); flag.forEach((p, i) => { const q = apply(M, p); i ? g.lineTo(cx + q[0] * s, cy - q[1] * s) : g.moveTo(cx + q[0] * s, cy - q[1] * s); }); g.stroke();
+    g.strokeStyle = C.muted; g.lineWidth = 1.2; g.setLineDash([3, 3]); g.beginPath(); flag.forEach((p, i) => i ? g.lineTo(cx + p[0] * s, cy - p[1] * s) : g.moveTo(cx + p[0] * s, cy - p[1] * s)); g.stroke(); g.setLineDash([]);
+    if (op.kind === 'mir') { g.strokeStyle = C.accent; g.setLineDash([6, 4]); g.lineWidth = 1.4; const t = [-op.nv[1], op.nv[0]]; g.beginPath(); g.moveTo(cx - t[0] * W, cy + t[1] * W); g.lineTo(cx + t[0] * W, cy - t[1] * W); g.stroke(); g.setLineDash([]); }
+    pill(g, `${op.n}:${op.d}`, 12, 18, op.bad ? C.gap : C.accent, 'left', 13);
+    if (P.opT >= 1) pill(g, op.bad ? '原子对不上 ⇒ 不是对称操作,H 改变了' : '所有原子重合 ⇒ 是对称操作,H 不变', 12, 42, op.bad ? C.gap : C.c2, 'left', 12.5);
+    txt(g, '红色小旗:跟着操作一起转/翻(虚线是原位置)', W - 12, H - 12, C.muted, 11.5, 'right', 'bottom');
+  },
+  drawB(o) {
+    const g = o.g, F = kFrame(o), op = opNow();
+    drawMap(g, F.W, F.H, F.X, F.Y, [-1, 1, -1, 1], E2, 'sq' + P.tp); bzSquare(g, F.X, F.Y); labelPts(g, F.X, F.Y);
+    const k = [P.kx, P.ky], M = op.bad ? opAt(op, 1) : op.m, ak = apply(opAt(op, Math.min(1, P.opT)), k);
+    g.fillStyle = C.gap; g.beginPath(); g.arc(F.X(k[0]), F.Y(k[1]), 6, 0, TAU); g.fill(); txt(g, 'k', F.X(k[0]) + 8, F.Y(k[1]), C.gap, 14, 'left', 'middle', 700);
+    g.fillStyle = C.accent; g.beginPath(); g.arc(F.X(ak[0]), F.Y(ak[1]), 6, 0, TAU); g.fill(); txt(g, 'αk', F.X(ak[0]) + 8, F.Y(ak[1]), C.accent, 14, 'left', 'middle', 700);
+    const e1 = E2(...k), e2 = E2(...apply(M, k));
+    $('read').hidden = false; $('read').textContent = `E(k) = ${e1.toFixed(4)}    E(αk) = ${e2.toFixed(4)}    ${Math.abs(e1 - e2) < 1e-9 ? '相等 ✓' : '不相等 ✗(不是对称操作)'}`;
+  },
+  tick(dt) { if (P.opT < 1) P.opT = Math.min(1, P.opT + dt / 1.4); }
+});
+STEPS.push({
+  tab: ['② k 星与不可约区', 'E(k) = E(αk)'],
+  aT: 'k 空间:第一布里渊区里的等能线(二维正方晶格紧束缚能带)', aS: '拖动红点 k;紫点 = k 星(所有 αk),它们必然在同一条等能线上;浅色三角 = 不可约区',
+  bT: 'k 星有几个成员?波矢群有多大?', bS: 'k 星成员数 × 波矢群元素数 = 8(点群 C₄ᵥ 的元素数)',
+  ctl: [['tp', '次近邻交叠 t′(改变等能线形状)', -0.4, 0.4, 0.01, v => v.toFixed(2)]],
+  btn: [['k 放到一般位置', () => { P.kx = 0.42; P.ky = 0.18; }], ['放到 Δ 轴上', () => { P.kx = 0.5; P.ky = 0; }], ['放到 Σ 轴上', () => { P.kx = 0.4; P.ky = 0.4; }], ['放到 X 点', () => { P.kx = 1; P.ky = 0; }], ['放到 Γ 点', () => { P.kx = 0; P.ky = 0; }]],
+  lesson: () => `<h3>② k 星、波矢群与不可约区</h3>
+<div class="chain"><div>把点群的 8 个操作都作用在 k 上,得到一组波矢,叫${T('k星')}。由 E(αk) = E(k),它们的能量全部相同(都在同一条等能线上)。</div><div><b>一般位置</b>的 k:8 个操作给出 8 个不同的 k,星有 8 个成员。</div><div><b>对称轴上</b>(如 ${T('Δ轴')}):有些操作把 k 变回自己,例如 σ_y 把 (k_x,0) 还是变成 (k_x,0)。这些操作组成${T('波矢群')}(β 群),星的成员就少了:</div><div class="q">k 星成员数 × β 群元素数 = α 群元素数(这里是 8)</div><div>所以整个布里渊区被分成 8 个(三维立方是 48 个)完全等价的小块,只要研究其中一块——${T('不可约区')}——就知道整个 E(k)。</div></div>
+<div class="try"><b>试一试:</b>拖动红点到对角线、到边上、到顶角,数一数紫点;改 t′,等能线变形但始终保持正方形的对称。</div>`,
+  drawA(o) {
+    const g = o.g, F = kFrame(o); this.F = F;
+    drawMap(g, F.W, F.H, F.X, F.Y, [-1, 1, -1, 1], E2, 'sq' + P.tp); bzSquare(g, F.X, F.Y);
+    g.fillStyle = C.accent; g.globalAlpha = .2; g.beginPath(); g.moveTo(F.X(0), F.Y(0)); g.lineTo(F.X(1), F.Y(0)); g.lineTo(F.X(1), F.Y(1)); g.closePath(); g.fill(); g.globalAlpha = 1;
+    g.strokeStyle = C.accent; g.lineWidth = 1; g.setLineDash([4, 4]); for (const [a, b] of [[[-1, 0], [1, 0]], [[0, -1], [0, 1]], [[-1, -1], [1, 1]], [[-1, 1], [1, -1]]]) { g.beginPath(); g.moveTo(F.X(a[0]), F.Y(a[1])); g.lineTo(F.X(b[0]), F.Y(b[1])); g.stroke(); } g.setLineDash([]);
+    labelPts(g, F.X, F.Y); txt(g, 'Δ', F.X(0.5), F.Y(0) + 12, C.accent, 13, 'center', 'top', 700); txt(g, 'Σ', F.X(0.5) - 10, F.Y(0.5), C.accent, 13, 'right', 'middle', 700); txt(g, 'Z', F.X(1) + 8, F.Y(0.5), C.accent, 13, 'left', 'middle', 700);
+    const st = star([P.kx, P.ky]);
+    st.forEach(q => { g.fillStyle = C.accent; g.beginPath(); g.arc(F.X(q[0]), F.Y(q[1]), 6, 0, TAU); g.fill(); });
+    g.fillStyle = C.gap; g.strokeStyle = C.canvas; g.lineWidth = 2; g.beginPath(); g.arc(F.X(P.kx), F.Y(P.ky), 7.5, 0, TAU); g.fill(); g.stroke();
+    txt(g, `k 星:${st.length} 个成员`, 12, 14, C.accent, 14, 'left', 'top', 700);
+  },
+  drawB(o) {
+    const g = o.g, W = o.w, H = o.h, k = [P.kx, P.ky], st = star(k), kf = k.map(fold1);
+    const keep = OPS.filter(op => { const q = apply(op.m, k).map(fold1); return Math.abs(q[0] - kf[0]) < 1e-6 && Math.abs(q[1] - kf[1]) < 1e-6; });
+    const cw = W / 4, ch = H * 0.3;
+    OPS.forEach((op, i) => { const x = (i % 4) * cw + cw / 2, y = (i < 4 ? 0.2 : 0.52) * H, ok = keep.includes(op);
+      g.fillStyle = ok ? C['accent'] : C['surface-2']; g.globalAlpha = ok ? 0.18 : 1; g.fillRect(x - cw * 0.45, y - ch * 0.42, cw * 0.9, ch * 0.84); g.globalAlpha = 1;
+      g.strokeStyle = ok ? C.accent : C.line; g.lineWidth = ok ? 2 : 1; g.strokeRect(x - cw * 0.45, y - ch * 0.42, cw * 0.9, ch * 0.84);
+      txt(g, op.n, x, y - ch * 0.15, ok ? C.accent : C.ink, 16, 'center', 'middle', 700); txt(g, ok ? '保持 k 不变' : '把 k 变走', x, y + ch * 0.18, ok ? C.accent : C.muted, 11.5); });
+    txt(g, `k 星成员 ${st.length} × 波矢群元素 ${keep.length} = ${st.length * keep.length}`, W / 2, H * 0.84, C.ink, 15, 'center', 'middle', 700);
+    txt(g, '紫框里的操作组成 k 的波矢群(β 群)', W / 2, H * 0.93, C.muted, 12);
+  },
+  drag(x, y) { const F = this.F; if (!F) return; P.kx = Math.max(-1, Math.min(1, (x - F.W / 2) / F.s)); P.ky = Math.max(-1, Math.min(1, -(y - F.H / 2) / F.s)); for (const key of ['kx', 'ky']) { if (Math.abs(P[key]) < 0.03) P[key] = 0; if (Math.abs(Math.abs(P[key]) - 1) < 0.03) P[key] = Math.sign(P[key]); } if (Math.abs(Math.abs(P.kx) - Math.abs(P.ky)) < 0.03) P.ky = Math.sign(P.ky || 1) * Math.abs(P.kx); }
+});
+STEPS.push({
+  tab: ['③ 时间反演', 'E(k) = E(−k)'],
+  aT: '一个没有镜面、没有反演对称的一维晶体(锯齿状周期势)', aS: '灰线:势能 V(x);橙色:|ψ_k|²;紫色虚线:|ψ_−k|²(两者完全重合);蓝线:Re ψ_k 向右走,粉线:Re ψ_−k 向左走',
+  bT: '算出来的能带 E(k):仍然左右对称', bS: '9 个平面波严格对角化;红点 k,紫点 −k',
+  ctl: [['kd', '波矢 k(以 π/a 为单位)', 0, 1, 0.005, v => v.toFixed(3)], ['Vs', '周期势强度', 0, 1.2, 0.01, v => v.toFixed(2)]],
+  lesson: () => `<h3>③ 时间反演:E(k) = E(−k)</h3>
+<div class="chain"><div>哈密顿量 H 里没有虚数 i,所以对 Hψ = Eψ 两边取${T('复共轭')}:Hψ* = Eψ*。ψ*_k 也是解,能量相同。</div><div>而 ψ_k = e^{ikx}u(x) 的复共轭是 e^{−ikx}u*(x)——波矢是 <b>−k</b> 的布洛赫函数。</div><div class="q">E_n(k) = E_n(−k)</div><div>物理上:把电影倒放(${T('时间反演')}),向右跑的电子变成向左跑,能量当然不变。</div></div>
+<p>关键:这条对称性<b>不需要</b>晶体有${T('空间反演')}或镜面对称。左图这个锯齿形的势能左右明显不对称,但算出来的能带仍然严格左右对称;|ψ_k|² 与 |ψ_−k|² 也完全一样。</p>
+<div class="try"><b>试一试:</b>拖动 k,看橙色实线和紫色虚线始终重合;把周期势调大,能隙变大,但能带依旧对称。</div>`,
+  drawA(o) {
+    const g = o.g, W = o.w, H = o.h, n0 = 6, X = x => 20 + x / n0 * (W - 40), yV = H * 0.82, k = P.kd;
+    const b = 0, r = solve1(k), c = r.vecs[b], rm = solve1(-k), cm = rm.vecs[b];
+    curve(g, VxS, 0, n0, X, v => yV - v * H * 0.1, C.muted, 1.6, [], 600);
+    txt(g, 'V(x)(无对称中心)', 24, yV - H * 0.16, C.muted, 11.5, 'left');
+    let mx = 1e-9; const den = (cc, kk, x) => { let re = 0, im = 0; for (let m = 0; m < NB; m++) { const q = PI * (kk + 2 * (m - MM)) * x; re += cc[m][0] * Math.cos(q) - cc[m][1] * Math.sin(q); im += cc[m][0] * Math.sin(q) + cc[m][1] * Math.cos(q); } return [re, im]; };
+    for (let i = 0; i <= 200; i++) { const p = den(c, k, n0 * i / 200); mx = Math.max(mx, p[0] * p[0] + p[1] * p[1]); }
+    const yD = H * 0.58, ds = H * 0.3 / mx;
+    curve(g, x => { const p = den(c, k, x); return p[0] * p[0] + p[1] * p[1]; }, 0, n0, X, v => yD - v * ds, C.c1, 3, [], 600);
+    curve(g, x => { const p = den(cm, -k, x); return p[0] * p[0] + p[1] * p[1]; }, 0, n0, X, v => yD - v * ds, C.accent, 2, [6, 5], 600);
+    const ph = P.t * 1.6, yR = H * 0.2, rs = H * 0.09 / Math.sqrt(mx);
+    curve(g, x => { const p = den(c, k, x); return p[0] * Math.cos(ph) + p[1] * Math.sin(ph); }, 0, n0, X, v => yR - v * rs, C.neg, 2, [], 600);
+    curve(g, x => { const p = den(cm, -k, x); return p[0] * Math.cos(ph) + p[1] * Math.sin(ph); }, 0, n0, X, v => yR + H * 0.0 - v * rs, C.c3, 1.4, [3, 3], 600);
+    for (let m = 0; m <= n0; m++) { g.fillStyle = C.atom; g.beginPath(); g.arc(X(m), yV + 10, 3, 0, TAU); g.fill(); }
+    txt(g, `|ψ_k|² 与 |ψ_−k|² 的最大差别:${(() => { let d = 0; for (let i = 0; i <= 100; i++) { const x = n0 * i / 100, p = den(c, k, x), q = den(cm, -k, x); d = Math.max(d, Math.abs(p[0] ** 2 + p[1] ** 2 - q[0] ** 2 - q[1] ** 2)); } return (d / mx).toExponential(1); })()}(相对值)`, W - 12, 12, C.ink, 12, 'right', 'top', 600);
+  },
+  drawB(o) {
+    const g = o.g, bc = bands1(), all = bc.E.flat(), ax = axes(g, o.w, o.h, { x0: -1, x1: 1, y0: Math.min(...all) - 0.2, y1: Math.min(Math.max(...all), 9) + 0.2, xt: [[-1, '−π/a'], [0, '0'], [1, 'π/a']], yl: 'E / E₀' });
+    bc.E.forEach((e, b) => { g.strokeStyle = [C.neg, C.c1, C.c2][b]; g.lineWidth = 2.4; g.beginPath(); bc.ks.forEach((k, i) => i ? g.lineTo(ax.X(k), ax.Y(e[i])) : g.moveTo(ax.X(k), ax.Y(e[i]))); g.stroke(); });
+    const r = solve1(P.kd), r2 = solve1(-P.kd);
+    g.fillStyle = C.gap; g.beginPath(); g.arc(ax.X(P.kd), ax.Y(r.vals[0]), 6, 0, TAU); g.fill(); g.fillStyle = C.accent; g.beginPath(); g.arc(ax.X(-P.kd), ax.Y(r2.vals[0]), 6, 0, TAU); g.fill();
+    $('read').hidden = false; $('read').textContent = `E₁(k) = ${r.vals[0].toFixed(6)}   E₁(−k) = ${r2.vals[0].toFixed(6)}   差 = ${Math.abs(r.vals[0] - r2.vals[0]).toExponential(1)}`;
+  }
+});
+STEPS.push({
+  tab: ['④ 周期性', 'E(k + G) = E(k)'],
+  aT: '把等能线图画到布里渊区外面:图案按倒格矢周期重复', aS: '拖动红点 k;紫点 = 所有 k + G(它们代表同一个状态)',
+  bT: '一维:周期区图式(同一能带每隔 2π/a 重复)', bS: '对 ③ 中的锯齿势能带作周期重复',
+  ctl: [['tp', '次近邻 t′', -0.4, 0.4, 0.01, v => v.toFixed(2)]],
+  lesson: () => `<h3>④ 能带在 k 空间是周期函数</h3>
+<div class="chain"><div>4-1 节讲过:k 与 k + G(G 是倒格矢)描写的原胞间相位变化完全相同,是同一个状态 ⇒</div><div class="q">E_n(k) = E_n(k + G)<small>(4-70)</small></div><div>所以 E_n(k) 在倒空间里以倒格子为周期,简约布里渊区就是这个周期的一个“单元”。</div></div>
+<p>由此有三种画能带的方法:${T('Γ点', '简约区')}图式(全部画在第一区)、周期区图式(每个区都画出全部能带,图 4-32)、扩展区图式(第 n 条带画在第 n 个区,图 4-33)。在需要讨论跨越区边界的问题(如费米面)时,周期区图式很方便。</p>
+<div class="try"><b>试一试:</b>拖动红点,紫点总是落在“同一种颜色的同一位置”上。</div>`,
+  drawA(o) {
+    const g = o.g, F = kFrame(o, 3.1); this.F = F;
+    drawMap(g, F.W, F.H, F.X, F.Y, [-3, 3, -3, 3], E2, 'big' + P.tp);
+    g.strokeStyle = C.ink; g.globalAlpha = .45; g.lineWidth = 1; for (let i = -3; i <= 3; i += 2) { g.beginPath(); g.moveTo(F.X(i), F.Y(-3)); g.lineTo(F.X(i), F.Y(3)); g.moveTo(F.X(-3), F.Y(i)); g.lineTo(F.X(3), F.Y(i)); g.stroke(); } g.globalAlpha = 1;
+    bzSquare(g, F.X, F.Y, C.accent);
+    const kf = [fold1(P.kx), fold1(P.ky)];
+    for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) { const q = [kf[0] + 2 * i, kf[1] + 2 * j]; if (Math.abs(q[0]) > 3 || Math.abs(q[1]) > 3) continue; g.fillStyle = C.accent; g.beginPath(); g.arc(F.X(q[0]), F.Y(q[1]), 5, 0, TAU); g.fill(); }
+    g.fillStyle = C.gap; g.strokeStyle = C.canvas; g.lineWidth = 2; g.beginPath(); g.arc(F.X(P.kx), F.Y(P.ky), 7, 0, TAU); g.fill(); g.stroke();
+    txt(g, '粗框:第一布里渊区', 12, 12, C.accent, 12.5, 'left', 'top', 600);
+  },
+  drawB(o) {
+    const g = o.g, bc = bands1(), all = bc.E.flat(), ax = axes(g, o.w, o.h, { x0: -3, x1: 3, y0: Math.min(...all) - 0.2, y1: Math.min(Math.max(...all), 9) + 0.2, xt: [[-3, '−3π/a'], [-1, '−π/a'], [1, 'π/a'], [3, '3π/a']], yl: 'E / E₀' });
+    g.fillStyle = C.accent; g.globalAlpha = .1; g.fillRect(ax.X(-1), ax.T, ax.X(1) - ax.X(-1), ax.ph); g.globalAlpha = 1;
+    bc.E.forEach((e, b) => { for (const s of [-2, 0, 2]) { g.strokeStyle = [C.neg, C.c1, C.c2][b]; g.globalAlpha = s ? .55 : 1; g.lineWidth = 2.2; g.beginPath(); bc.ks.forEach((k, i) => i ? g.lineTo(ax.X(k + s), ax.Y(e[i])) : g.moveTo(ax.X(k + s), ax.Y(e[i]))); g.stroke(); } g.globalAlpha = 1; });
+  },
+  drag(x, y) { const F = this.F; if (!F) return; P.kx = Math.max(-3, Math.min(3, (x - F.W / 2) / F.s)); P.ky = Math.max(-3, Math.min(3, -(y - F.H / 2) / F.s)); }
+});
+STEPS.push({
+  tab: ['⑤ Γ 点波函数的对称性', '表示 · 特征标'],
+  aT: 'Γ 点(k = 0)的布洛赫和:每个格点放同一个轨道,同号相加', aS: '红 = 正,蓝 = 负;选一个轨道和一个操作,看操作后波函数变成了什么',
+  bT: '二维正方晶格 Γ 点的特征标表(点群 C₄ᵥ,与教材表 4-2 同一个群)', bS: '高亮:你选的轨道(行)和操作所在的类(列)',
+  ops: true, orbs: true,
+  lesson: () => {
+    const r = orbResult();
+    return `<h3>⑤ 波函数在对称操作下怎样变</h3>
+<div class="chain"><div>在 Γ 点,所有对称操作都保持 k = 0 不变,β 群就是整个点群。对 s 轨道的布洛赫和 ψ_Γ = Σ φ_s(r − R)(4-71):</div><div class="q">T(β)ψ_Γ = Σ φ_s(β⁻¹r − R) = ψ_Γ<small>(4-72, 4-73)</small></div><div>原因是 s 轨道球对称,而格点集合在对称操作下只是重新排列。这种“完全不变”的变换规律记作 ${T('Γ₁')}。</div><div>p 轨道不同:转 90° 后 p_x 变成 p_y,p_y 变成 −p_x——它们<b>相互混合</b>。在二维这是一个二维${T('表示')}(二重${T('简并')});三维立方晶格中 p_x、p_y、p_z 三者混合,就是三重简并的 ${T('Γ₁₅')}。</div></div>
+<p><b>当前</b>:${r.text}</p>
+<p>${T('特征标')}表把这些规律浓缩成一行一行数字:特征标 = 变换矩阵的对角元之和,单个函数时就是“变成自己的几倍”(+1 或 −1)。</p>
+<div class="try"><b>试一试:</b>选 p_x 再选 C₄,左图的哑铃转成竖的(变成 p_y);选 d_xy 再选 σ_x,红蓝互换(变成 −d_xy)。</div>`;
+  },
+  drawA(o) {
+    const g = o.g, W = o.w, H = o.h, s = Math.min(W / 7.5, H / 3.6), op = opNow(), M = opAt(op, Math.min(1, P.opT));
+    for (let i = -3; i <= 3; i++) for (let j = -1; j <= 1; j++) { const x = W / 2 + i * s, y = H / 2 - j * s; drawOrb(g, x, y, P.orb, s * 0.45, 1, M); g.fillStyle = C.atom; g.beginPath(); g.arc(x, y, 2.5, 0, TAU); g.fill(); }
+    pill(g, `${ORB[P.orb].n} 轨道 · 操作 ${op.n}:${op.d}`, 12, 16, C.accent, 'left', 12.5);
+    if (P.opT >= 1) pill(g, orbResult().short, 12, 40, C.c2, 'left', 12.5);
+  },
+  drawB(o) {
+    const g = o.g, W = o.w, H = o.h, r = Math.min(W * 0.2, H * 0.32), op = opNow(), M = opAt(op, 1);
+    drawOrb(g, W * 0.25, H * 0.48, P.orb, r, 1.3); drawOrb(g, W * 0.75, H * 0.48, P.orb, r, 1.3, M);
+    for (const x of [W * 0.25, W * 0.75]) { g.strokeStyle = C.line; g.lineWidth = 1; g.beginPath(); g.moveTo(x - r * 1.1, H * 0.48); g.lineTo(x + r * 1.1, H * 0.48); g.moveTo(x, H * 0.48 - r * 1.1); g.lineTo(x, H * 0.48 + r * 1.1); g.stroke(); }
+    arrow(g, W * 0.43, H * 0.48, W * 0.57, H * 0.48, C.accent, 2.4); txt(g, op.n, W / 2, H * 0.48 - 14, C.accent, 15, 'center', 'bottom', 700);
+    txt(g, `原来的 ${ORB[P.orb].n}`, W * 0.25, H * 0.9, C.ink, 13, 'center', 'middle', 600); txt(g, orbResult().short, W * 0.75, H * 0.9, C.c2, 13, 'center', 'middle', 600);
+    txt(g, 'x', W * 0.25 + r * 1.12, H * 0.48, C.muted, 11, 'left'); txt(g, 'y', W * 0.25, H * 0.48 - r * 1.12, C.muted, 11, 'center', 'bottom');
+  },
+  tick(dt) { if (P.opT < 1) P.opT = Math.min(1, P.opT + dt / 1.4); }
+});
+function orbResult() {
+  const op = opNow(); if (op.bad) return { text: '转 30° 不是对称操作,讨论没有意义。', short: '不是对称操作' };
+  const M = op.m, det = M[0] * M[3] - M[1] * M[2], inv = [M[3] / det, -M[1] / det, -M[2] / det, M[0] / det];
+  const f = ORB[P.orb].f, Tf = (x, y) => { const q = apply(inv, [x, y]); return f(q[0], q[1]); };
+  const pts = [[0.7, 0.3], [0.2, -0.6], [0.5, 0.9]];
+  const names = { s: 's', px: 'p_x', py: 'p_y', dx2: 'd_{x²−y²}', dxy: 'd_xy' };
+  if (P.orb === 'px' || P.orb === 'py') { const a = Tf(1, 0), b = Tf(0, 1); const parts = []; if (Math.abs(a) > 1e-9) parts.push(`${a > 0 ? '' : '−'}p_x`); if (Math.abs(b) > 1e-9) parts.push(`${b > 0 ? (parts.length ? '+' : '') : '−'}p_y`);
+    const res = parts.join(' '), mix = (P.orb === 'px' ? Math.abs(b) : Math.abs(a)) > 1e-9;
+    return { text: `T(${op.n})${names[P.orb]} = ${res}。${mix ? 'p_x 与 p_y 相互转化了 ⇒ 它们必须一起考虑,能量相同(二重简并)。' : '这次只变成自己的 ±1 倍,但别的操作会把它变成另一个 p 轨道。'}`, short: `变换后 = ${res}` }; }
+  const ratio = Tf(...pts[0]) / f(...pts[0]);
+  return { text: `T(${op.n})${names[P.orb]} = ${ratio > 0 ? '+' : '−'}${names[P.orb]}:只变成自己的 ${ratio > 0 ? '+1' : '−1'} 倍(一维表示,不简并)。`, short: `变换后 = ${ratio > 0 ? '+' : '−'}${names[P.orb]}(特征标 ${ratio > 0 ? '+1' : '−1'})` };
+}
+STEPS.push({
+  tab: ['⑥ 对称轴 Δ 上', 'Δ₁ 与 Δ₅'],
+  aT: 'Δ 轴上的布洛赫和(k 沿 x 方向):p_x 型与 p_y 型', aS: '上排 p_x、下排 p_y;各格点轨道乘以相位 cos(k_x X)。点“做 σ_y(y → −y)”看谁变号',
+  bT: '简单立方沿 ΓX 的 s、p 带(图 4-34)及对称性标记', bS: '打开“s–p 相互作用”:同为 Δ₁ 的 s 带与 p_x 带相互排斥,而 Δ₅ 带可以与它们交叉',
+  ctl: [['kD', 'k_x(以 π/a 为单位)', 0, 1, 0.005, v => v.toFixed(3)], ['mix', 's–p 相互作用强度', 0, 1.2, 0.01, v => v.toFixed(2)]],
+  btn: [['做 σ_y(y → −y)', () => { P.flipT = 0; P.flip = !P.flip; }]],
+  lesson: () => `<h3>⑥ 对称轴上:波矢群变小,简并部分解除</h3>
+<div class="chain"><div>在 ${T('Δ轴')} k = (k_x,0,0) 上,β 群只剩保持 x 轴不动的操作。三维立方晶格中这是 C₄ᵥ(8 个元素,表 4-2)。</div><div class="q">s 带:T(β)ψ_Δ^s = ψ_Δ^s ⇒ ${T('Δ₁')}<small>(教材 §4-6 例 2)</small></div><div>p_x 带:C₄ᵥ 的操作都绕 x 轴,p_x 不变 ⇒ 也是 Δ₁。</div><div>p_y、p_z 带:绕 x 轴转 90°,p_y ↔ p_z 相互转化 ⇒ 二维表示 ${T('Δ₅')}(二重简并)。</div><div>所以 Γ 点三重简并的 Γ₁₅,沿 Δ 轴分裂成 Δ₁(p_x)+ Δ₅(p_y,p_z)。</div></div>
+<p>左图是二维的简化:Δ 轴上只剩 σ_y(y → −y)。p_x 型在 σ_y 下不变,p_y 型变号——两者对称性不同。</p>
+<p><b>对称性的用处</b>:对称性<b>不同</b>的能带之间没有相互作用,可以${T('能带交叉', '交叉')};对称性<b>相同</b>的能带(如 s 带与 p_x 带,同为 Δ₁)只要有一点相互作用就会相互排斥、不再交叉。这就是 §4-5 图 4-29 的道理。</p>
+<div class="try"><b>试一试:</b>点“做 σ_y”,看下排红蓝互换而上排不变;把 s–p 相互作用调大,看右图哪两条带“躲开”,哪条带仍能穿过去。</div>`,
+  drawA(o) {
+    const g = o.g, W = o.w, H = o.h, s = Math.min(W / 9, H / 3), f = P.flip ? Math.min(1, P.flipT) : 1 - Math.min(1, P.flipT), M = [1, 0, 0, 1 - 2 * (1 - Math.cos(PI * f)) / 2];
+    for (const [row, key] of [[0, 'px'], [1, 'py']]) { const y = H * (0.3 + row * 0.42);
+      for (let i = -4; i <= 4; i++) { const x = W / 2 + i * s, amp = Math.cos(PI * P.kD * i - P.t * 0.8); drawOrb(g, x, y, key, s * 0.42, amp, M); g.fillStyle = C.atom; g.beginPath(); g.arc(x, y, 2.5, 0, TAU); g.fill(); }
+      txt(g, key === 'px' ? 'p_x 型(σ_y 下不变)' : 'p_y 型(σ_y 下变号)', 10, y - s * 0.55, key === 'px' ? C.c1 : C.c3, 12.5, 'left', 'middle', 700); }
+    g.strokeStyle = C.accent; g.setLineDash([6, 4]); g.lineWidth = 1.2; for (const yy of [0.3, 0.72]) { g.beginPath(); g.moveTo(0, H * yy); g.lineTo(W, H * yy); g.stroke(); } g.setLineDash([]);
+    txt(g, '虚线 = σ_y 的镜面(x 轴)', W - 10, H - 8, C.muted, 11.5, 'right', 'bottom');
+  },
+  drawB(o) {
+    const g = o.g, V = kx => P.mix * Math.sin(PI * kx), mix = s => kx => { const a = Es(kx), b = Epx(kx), m = (a + b) / 2, d = Math.hypot((a - b) / 2, V(kx)); return m + s * d; };
+    const ax = axes(g, o.w, o.h, { x0: 0, x1: 1, y0: -3.2, y1: 4.2, xt: [[0, 'Γ'], [0.5, 'Δ'], [1, 'X']], yl: 'E', L: 40 });
+    curve(g, Es, 0, 1, ax.X, ax.Y, C.c2, 1.2, [5, 4]); curve(g, Epx, 0, 1, ax.X, ax.Y, C.c1, 1.2, [5, 4]);
+    curve(g, mix(-1), 0, 1, ax.X, ax.Y, C.neg, 2.6); curve(g, mix(1), 0, 1, ax.X, ax.Y, C.pos, 2.6); curve(g, Epy, 0, 1, ax.X, ax.Y, C.c3, 2.6);
+    pill(g, 'Δ₅(p_y,p_z,二重)', ax.X(0.78), ax.Y(Epy(0.78)) - 13, C.c3, 'center', 11);
+    pill(g, 'Δ₁', ax.X(0.35), ax.Y(mix(-1)(0.35)) + 13, C.neg, 'center', 11); pill(g, 'Δ₁', ax.X(0.75), ax.Y(mix(1)(0.75)) + 13, C.pos, 'center', 11);
+    pill(g, 'Γ₁(s)', ax.X(0) + 24, ax.Y(Es(0)), C.c2, 'center', 11); pill(g, 'Γ₁₅', ax.X(0) + 20, ax.Y(Epx(0)) - 12, C.ink, 'center', 11);
+    g.strokeStyle = C.accent; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(ax.X(P.kD), ax.T); g.lineTo(ax.X(P.kD), ax.T + ax.ph); g.stroke(); g.setLineDash([]);
+  },
+  tick(dt) { P.flipT = Math.min(1.01, (P.flipT || 0) + dt / 1.2); }
+});
+STEPS.push({
+  tab: ['⑦ 汇总:对称性帮你省事', '不可约区 1/48'],
+  aT: '简单立方的布里渊区与不可约区(1/48)', aS: '紫色四面体 Γ–X–M–R 就是不可约区;其余 47 块都可以由它转一转、翻一翻得到',
+  bT: '各种 k 点的 k 星大小(立方晶格,点群 O_h 共 48 个操作)', bS: 'k 星成员数 × 波矢群元素数 = 48',
+  lesson: () => `<h3>⑦ 汇总</h3>
+<div class="chain"><div class="q">E_n(k) = E_n(αk)  E_n(k) = E_n(−k)  E_n(k) = E_n(k + G_n)</div><div>第一条来自点群对称,第二条来自时间反演,第三条来自平移对称。</div></div>
+<ul><li>利用第一条,只需在${T('不可约区')}里计算能带——立方晶格省掉 47/48 的工作量。</li><li>在对称点、对称轴上,波函数按${T('波矢群')}的${T('表示')}分类;表示的维数 = 简并度。能带图上 Γ₁、Γ₁₅、Δ₁、Δ₅、X₁ 等标记告诉你波函数的对称性,不用写出具体形式。</li><li>对称性不同的能带可以交叉,相同的相互排斥。</li></ul>
+<div class="tblw"><table class="ctab"><thead><tr><th>表示(O_h,部分)</th><th>简并度</th><th>基函数(像什么那样变换)</th><th>例子</th></tr></thead><tbody>
+<tr><td>Γ₁</td><td>1</td><td>1</td><td>s 带在 Γ 点</td></tr><tr><td>Γ₁₂</td><td>2</td><td>z² − ½(x²+y²),x² − y²</td><td>d 带的 e_g 态</td></tr><tr><td>Γ₁₅</td><td>3</td><td>x,y,z</td><td>p 带在 Γ 点</td></tr><tr><td>Γ′₂₅</td><td>3</td><td>xy,yz,zx</td><td>d 带的 t₂g 态;锗的价带顶</td></tr><tr><td>Γ′₂</td><td>1</td><td>xyz</td><td>锗的导带底(Γ 点)</td></tr></tbody></table></div>
+<p style="font-size:13px;color:var(--muted)">O_h 共有 10 个表示,完整的见教材表 4-1。不需要背,只要会“查”:看到 Γ₁₅ 就知道是三重简并、像 p 态。</p>`,
+  drawA(o) {
+    const g = o.g, W = o.w, H = o.h, s = Math.min(W * 0.17, H * 0.3), cx = W * 0.42, cy = H * 0.55, rot = P.t * 0.25;
+    const pr = ([x, y, z]) => { const c = Math.cos(rot), sn = Math.sin(rot), xr = x * c - y * sn, yr = x * sn + y * c; return [cx + xr * s + yr * s * 0.35, cy - z * s - yr * s * 0.28]; };
+    const V = []; for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of [-1, 1]) V.push([x, y, z]);
+    g.strokeStyle = C.tick; g.lineWidth = 1.2; for (let i = 0; i < 8; i++) for (let j = i + 1; j < 8; j++) { const d = V[i].reduce((a, v, q) => a + (v !== V[j][q] ? 1 : 0), 0); if (d === 1) { const a = pr(V[i]), b = pr(V[j]); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); } }
+    const Gm = [0, 0, 0], Xp = [1, 0, 0], Mp = [1, 1, 0], Rp = [1, 1, 1];
+    g.fillStyle = C.accent; g.globalAlpha = .28; for (const f of [[Gm, Xp, Mp], [Gm, Xp, Rp], [Gm, Mp, Rp], [Xp, Mp, Rp]]) { g.beginPath(); f.forEach((p, i) => { const q = pr(p); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }); g.closePath(); g.fill(); } g.globalAlpha = 1;
+    g.strokeStyle = C.accent; g.lineWidth = 2; for (const [a, b] of [[Gm, Xp], [Gm, Mp], [Gm, Rp], [Xp, Mp], [Mp, Rp], [Xp, Rp]]) { const p = pr(a), q = pr(b); g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); g.stroke(); }
+    for (const [n, p] of [['Γ', Gm], ['X', Xp], ['M', Mp], ['R', Rp]]) { const q = pr(p); g.fillStyle = C.accent; g.beginPath(); g.arc(q[0], q[1], 4, 0, TAU); g.fill(); txt(g, n, q[0] + 7, q[1] - 8, C.accent, 14, 'left', 'middle', 700); }
+    const lab = [['Δ(Γ→X)', Gm, Xp], ['Σ(Γ→M)', Gm, Mp], ['Λ(Γ→R)', Gm, Rp]];
+    lab.forEach(([n, a, b]) => { const p = pr([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]); txt(g, n, p[0], p[1] + 12, C.ink, 11.5, 'center', 'top', 600); });
+  },
+  drawB(o) {
+    const g = o.g, W = o.w, H = o.h, rows = [['一般点', 48, 1], ['Δ 轴(Γ–X)', 6, 8], ['Σ 轴(Γ–M)', 12, 4], ['Λ 轴(Γ–R)', 8, 6], ['X 点', 3, 16], ['M 点', 3, 16], ['R 点', 1, 48], ['Γ 点', 1, 48]];
+    const L = W * 0.3, bw = W * 0.6, rh = H / (rows.length + 1.2);
+    txt(g, 'k 星成员数', L + bw / 2, rh * 0.5, C.muted, 12, 'center');
+    rows.forEach(([n, st, beta], i) => { const y = rh * (i + 1.2); txt(g, n, L - 8, y, C.ink, 12.5, 'right', 'middle', 600); g.fillStyle = C.accent; g.globalAlpha = .6; g.fillRect(L, y - rh * 0.32, bw * st / 48, rh * 0.64); g.globalAlpha = 1; txt(g, `${st} × ${beta} = 48`, L + bw * st / 48 + 6, y, C.ink, 12, 'left', 'middle'); });
+  }
+});
+
+/* 操作按钮与轨道按钮 */
+function buildOps() {
+  const s = STEPS[cur]; const bar = $('opbar');
+  if (!s.ops) { bar.hidden = true; bar.innerHTML = ''; return; }
+  bar.hidden = false;
+  bar.innerHTML = '<span class="note" style="align-self:center;font-size:13px;color:var(--muted)">对称操作:</span>' + OPS.map((op, i) => `<button data-op="${i}" aria-pressed="${P.op === i}" title="${op.d}">${op.n}</button>`).join('') + (cur === 0 ? `<button class="bad" data-op="-1" aria-pressed="${P.op === -1}">转 30°(非对称)</button>` : '') +
+    (s.orbs ? '<span class="note" style="align-self:center;font-size:13px;color:var(--muted);margin-left:10px">轨道:</span>' + Object.keys(ORB).map(k => `<button data-orb="${k}" aria-pressed="${P.orb === k}">${ORB[k].n}</button>`).join('') : '');
+}
+$('opbar').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.op !== undefined) { P.op = +b.dataset.op; P.opT = 0; } if (b.dataset.orb) { P.orb = b.dataset.orb; P.opT = 0; } buildOps(); refreshLesson(); });
+function refreshLesson() { const s = STEPS[cur]; $('lesson').innerHTML = s.lesson() + (cur === 4 ? charTable() : ''); }
+function charTable() {
+  const rows = [['Δ₁(A₁)', 's', [1, 1, 1, 1, 1], 's'], ['Δ₂′(A₂)', 'xy(x²−y²)', [1, 1, 1, -1, -1], null], ['Δ₂(B₁)', 'x² − y²', [1, 1, -1, 1, -1], 'dx2'], ['Δ₁′(B₂)', 'xy', [1, 1, -1, -1, 1], 'dxy'], ['Δ₅(E)', '{x, y}', [2, -2, 0, 0, 0], 'p']];
+  const cls = ['E', 'C₂', '2C₄', '2σ_v', '2σ_d'], oc = opNow().bad ? -1 : opNow().cls, orbKey = P.orb === 'px' || P.orb === 'py' ? 'p' : P.orb;
+  return `<div class="tblw"><table class="ctab"><thead><tr><th>表示</th><th>基函数</th>${cls.map((c, i) => `<th class="${i === oc ? 'hl' : ''}">${c}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr><td class="${r[3] === orbKey ? 'hl' : ''}">${r[0]}</td><td class="${r[3] === orbKey ? 'hl' : ''}">${r[1]}</td>${r[2].map((v, i) => `<td class="${r[3] === orbKey || i === oc ? 'hl' : ''}">${v}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p style="font-size:12.5px;color:var(--muted);margin:0">二维正方晶格 Γ 点的群就是 C₄ᵥ,和教材表 4-2(Δ 轴)是同一个群,只是坐标 (y,z) 换成了 (x,y)。2σ_v 指 σ_x、σ_y;2σ_d 指两条对角线镜面。</p>`;
+}
+/* ================= 框架 ================= */
+let cur = 0;
+$('tabs').innerHTML = STEPS.map((s, i) => `<button class="tab" data-s="${i}" aria-pressed="${i === 0}">${s.tab[0]}<small>${s.tab[1]}</small></button>`).join('');
+$('tabs').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b) setStep(+b.dataset.s); });
+function setStep(i) {
+  cur = i; const s = STEPS[i];
+  document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.s === i)));
+  $('aTitle').textContent = s.aT; $('aSub').textContent = s.aS; $('bTitle').textContent = s.bT; $('bSub').textContent = s.bS;
+  if (typeof refreshLesson === 'function') refreshLesson(); else $('lesson').innerHTML = s.lesson(); if (typeof buildOps === 'function') buildOps(); if (s.enter) s.enter.call(s);
+  $('ctl').innerHTML = (s.ctl || []).map(([k, l, mn, mx, st]) => `<div class="field"><label for="c_${k}">${l}</label><output id="o_${k}"></output><input id="c_${k}" data-k="${k}" type="range" min="${mn}" max="${mx}" step="${st}"></div>`).join('');
+  $('btns').innerHTML = (s.btn || []).map(([l], j) => `<button class="btn" data-b="${j}">${l}</button>`).join('');
+  $('read').hidden = true;
+  syncCtl();
+}
+$('ctl').addEventListener('input', e => { const k = e.target.dataset.k; if (!k) return; P[k] = +e.target.value; if (k === 'a' || k === 'xi') getJ(); P.wanAuto = false; P.siAuto = false; if (k === 'pathS') P.playing = false; syncCtl(); });
+$('btns').addEventListener('click', e => { const b = e.target.closest('[data-b]'); if (!b) return; STEPS[cur].btn[+b.dataset.b][1](); });
+function syncCtl(quiet) { (STEPS[cur].ctl || []).forEach(([k, , , , , f]) => { const el = $('c_' + k); if (!el) return; if (!quiet || document.activeElement !== el) el.value = P[k]; $('o_' + k).textContent = f(P[k]); }); }
+$('cvA').addEventListener('click', e => { const s = STEPS[cur]; if (!s.click) return; const r = e.currentTarget.getBoundingClientRect(); s.click.call(s, e.clientX - r.left, e.clientY - r.top); });
+
+{ const c = $('cvA'); let dn = false;
+  const at = e => { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  c.addEventListener('pointerdown', e => { const s = STEPS[cur]; if (!s.drag) return; dn = true; c.setPointerCapture(e.pointerId); s.drag.call(s, ...at(e)); });
+  c.addEventListener('pointermove', e => { const s = STEPS[cur]; c.style.cursor = s.drag ? 'crosshair' : 'default'; if (dn && s.drag) s.drag.call(s, ...at(e)); });
+  c.addEventListener('pointerup', () => dn = false); c.addEventListener('pointercancel', () => dn = false); }
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.1, Math.max(0, (now - last) / 1000)); last = now; P.t += dt;
+  const s = STEPS[cur]; if (s.tick) s.tick.call(s, dt);
+  if (cvs.cvA.w) s.drawA.call(s, begin('cvA')); if (cvs.cvB.w) s.drawB.call(s, begin('cvB'));
+  requestAnimationFrame(frame);
+}
+const themeRefresh = () => readColors();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', themeRefresh);
+new MutationObserver(themeRefresh).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+readColors(); setStep(0); requestAnimationFrame(frame);
+
+window.sim = { P, STEPS, setStep, E2, star, solve1, OPS, orbResult, apply };
+})();
+</script>
+
+</body>
+</html>
